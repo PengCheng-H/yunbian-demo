@@ -1,0 +1,19 @@
+{
+  "skill": "eng-doc-system",
+  "project": "芸编示例项目",
+  "version": "1.12.0",
+  "mode": "full",
+  "ui": true,
+  "generated_at": "2026-12-06T03:04:13Z",
+  "history": [
+    {
+      "version": "1.12.0",
+      "mode": "full",
+      "ui": true,
+      "generated_at": "2026-12-06T03:04:13Z",
+      "created": 69,
+      "kept": 0,
+      "note": "首次生成"
+    }
+  ]
+}
