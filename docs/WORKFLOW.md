@@ -14,7 +14,16 @@
 | 要过人门禁、或想核对 DoD | §四 门禁与 DoD 速查 |
 | 作为 agent 执行任务 | §五 守则（最该常记的一块） |
 
-<!-- TODO: 按项目实际替换「提审/发布」措辞、分支模型、tag 号段与推送远端。 -->
+**本项目的实际参数**（已按项目替换，不是占位符）：
+
+| 项 | 值 |
+|---|---|
+| 分支模型 | **trunk-based，单条 `main`**（无 develop / release 分支——没有环境去消费它们） |
+| tag 在哪个分支打 | `main` |
+| tag 号段 | 本仓库用 `repo-vX.Y.Z`；**skill 内部**的版本走各自 `VERSION` 文件 |
+| 远端名称 | `origin`（`git@github.com:PengCheng-H/yunbian.git`） |
+| 「提审 / 发布」措辞 | 本项目**没有提审环节**；「发布」= 打 tag + 推 → 由 `release-meta.yml` 自动建 Release |
+| 补丁编号 | patch 递增（`v1.1.31` → `v1.1.32`）；大功能才升 minor |
 
 ---
 
@@ -27,7 +36,7 @@ flowchart TD
     S1 --> G1{"G1 需求门<br/>人确认范围/优先级"}
     G1 -->|通过| S2["S2 PRD 细化<br/>docs/prd/"]
     G1 -->|打回| S0
-    S2 --> S3["S3 技术设计<br/>docs/design/ + ADR + 视觉方案"]
+    S2 --> S3["S3 技术设计<br/>docs/design/ + ADR"]
     S3 --> G3{"G3 设计门<br/>人确认方案/取舍"}
     G3 -->|通过| S4["S4 测试设计<br/>测试策略 + 用例"]
     G3 -->|打回| S3
@@ -73,7 +82,7 @@ flowchart TD
 | S0 | Intake | 备忘录 | **人** | `docs/note.md` 一条诉求 |
 | S1 | Triage | 澄清立项 | Agent（人确认） | `docs/context.md` + A/B/C 分级 |
 | S2 | PRD | 需求细化 | Agent（人确认） | `docs/prd/` 模块需求 + 验收标准 |
-| S3 | Design | 技术设计 | Agent（人确认） | `docs/design/` 专题 + ADR + 视觉方案 |
+| S3 | Design | 技术设计 | Agent（人确认） | `docs/design/` 专题 + ADR |
 | S4 | Test Design | 测试设计 | Agent | 测试用例 / 真机清单 |
 | S5 | Planning | 计划拆解 | Agent | 占号（`versions/registry.md`）+ `docs/versions/planned/vX.Y.Z-主题.md` |
 | S6 | Implement | 编码实现 | Agent | 代码（遵循 `AGENTS.md`） |
@@ -130,9 +139,9 @@ flowchart TD
 
 ### S3 技术设计（Design）— Agent 主笔，人确认
 - **输入**：S2 验收标准 + `context.md` 现状 + 已有 design 专题。
-- **动作**：按 `docs/design/` 专题方案模板写"背景 / 现状 / 方案 / 技术取舍 / 影响面风险 / 实施批次 / 验证方式"；涉及架构决策写 ADR；涉及界面的需求，把视觉约定落到 [`design/05-视觉方案.md`](./design/05-视觉方案.md)（令牌 / 组件九态 / 图表规则）；标注 ⚠️ 历史设计或 📌 现行真源。
-- **产物**：`docs/design/NN-主题.md`（+ `architecture/adr/` 若适用；涉界面时更新 `design/05-视觉方案.md`）。
-- **门禁 G3（设计门）**：人确认①方案取舍 ②是否含 DDL/配置/第三方 ③是否触发人工事项（触发则登记 `blockers.md`）④涉界面时视觉约定是否覆盖令牌/状态/图表（`design/05-视觉方案.md`）。
+- **动作**：按 `docs/design/` 专题方案模板写"背景 / 现状 / 方案 / 技术取舍 / 影响面风险 / 实施批次 / 验证方式"；涉及架构决策写 ADR（本项目不涉界面，无视觉约定项）；标注 ⚠️ 历史设计或 📌 现行真源。
+- **产物**：`docs/design/NN-主题.md`（+ `architecture/adr/` 若适用）。
+- **门禁 G3（设计门）**：人确认①方案取舍 ②是否含 DDL/配置/第三方 ③是否触发人工事项（触发则登记 `blockers.md`）④本项目不涉界面，无视觉约定项。
 
 ### S4 测试设计（Test Design）— Agent
 - **输入**：S2 验收标准 + S3 影响面。
@@ -168,15 +177,15 @@ flowchart TD
   2. **登记落地**：`./scripts/version-claim.sh land vX.Y.Z`，把注册表那行标为 `landed` 并记下本次发版对应的提交。
      > **顺序不能反**：必须在**第 1 步提交之后、打 tag 之前**跑 land。先 land 再 commit，注册表记的就是改动**之前**那个提交，事后从注册表反查"这次发版对应哪段代码"会指错。
      > 已经把 tag 打好才发现顺序反了：用 `land vX.Y.Z --at vX.Y.Z` 把登记改到 tag 实际指向的提交（脚本会警告两者不一致）。
-  3. **打 tag**：**必须用 S5 已占到的号**，不要临场另起一个。按改动性质选号段——**功能改动**走 `vX.Y.Z`，**纯文档/治理改动**走独立的 `docs-vX.Y.Z`；用 annotated tag（`git tag -a`）写清 tag 主题；已用版本号永久不复用，弃号的也不回收。（<!-- TODO: 写明本项目 tag 在哪个分支打、alpha/补丁如何编号 -->）
-  4. **推送**：`git push` 分支 + `git push <tag>` 到远端（<!-- TODO: 列出远端名称，如 origin / github -->）；推送后核验 branch tip 与 tag 指向一致。
+  3. **打 tag**：**必须用 S5 已占到的号**，不要临场另起一个。按改动性质选号段——**功能改动**走 `vX.Y.Z`，**纯文档/治理改动**走独立的 `docs-vX.Y.Z`；用 annotated tag（`git tag -a`）写清 tag 主题；已用版本号永久不复用，弃号的也不回收。（本项目在 `main` 上打，patch 递增；无 alpha 阶段，靠 CI 双平台兜底）
+  4. **推送**：`git push` 分支 + `git push <tag>` 到远端（本项目远端为 `origin`）；推送后核验 branch tip 与 tag 指向一致。
 - **产物**：一个本地 commit + 一个 annotated tag + 远端已推送的分支与 tag。
 - **放行到 S7**：`git status` 干净、tag 远端可查、号段符合 A/B/C 与功能/文档分类（见第四节 DoD 表）。
 - ⚠️ tag 在 rebase 后必须重打并 force 更新远端旧 tag；推送成功前不得进入 S7 测试与后续归档。日常多次小改动可合并为一次 commit，但**每个可发布单元必须有且只有一个对应 tag**。
 
 ### S7 测试执行 + 产物验收（Verify）— Agent + CI，人抽验
 - **输入**：S4 用例 + S6 代码。
-- **动作**：按 A/B/C 级别跑对应测试范围（A 全量+冒烟 / B 改动端 / C 免测）；真机项按批次执行；涉界面时按 `design/05-视觉方案.md` 的视觉验收清单核对（对比度 / 组件九态 / 空错载 / 窄屏退化 / 图表单位）；把结果与结论写入测试报告、`docs/audit/` 审查报告。
+- **动作**：按 A/B/C 级别跑对应测试范围（A 全量+冒烟 / B 改动端 / C 免测）；真机项按批次执行；把结果与结论写入测试报告、`docs/audit/` 审查报告。
 - **产物**：测试执行报告（含"是否可以发布"结论）+ 审计记录。
 - **CI 自动门禁**：lint / 单测 / typecheck 由 CI 自动执行，**红灯直接打回 S6**，不进入人工发布门；机器门禁先过，人才做业务层抽验。
 - **门禁 G7（发布门）**：DoD 同步清单按级别核对完成（见第四节）；发布确认人抽验关键结果并在变更单签字留痕。未通过退回 S6。
@@ -245,7 +254,7 @@ flowchart TD
 | 门禁 | 位置 | 放行条件 | 决策人 | 留痕 |
 |------|------|----------|--------|------|
 | G1 需求门 | S1→S2 | 范围、优先级、A/B/C 级别已确认 | **人** | 计划头部记确认人+日期 |
-| G3 设计门 | S3→S4 | 方案取舍确认、涉界面时视觉方案已覆盖令牌/状态/图表、人工事项已登记 blockers | **人** | 设计文末记确认+日期 |
+| G3 设计门 | S3→S4 | 方案取舍确认、人工事项已登记 blockers | **人** | 设计文末记确认+日期 |
 | G5 就绪门（DoR） | S5→S6 | 需求/方案/用例/阻塞四项齐备 **+ 版本号已占** | Agent 自检 + 人知会 | 计划状态标记"就绪"；注册表该行 `claimed` |
 | CI 自动门禁 | S7→G7 | lint / test / typecheck 全绿 | **CI 机器** | CI 构建记录 |
 | G7 发布门 | S7→S8 | CI 绿 + DoD 核对完成 + 测试结论可发布 | **人**（抽验） | 变更单确认人签字 |
@@ -258,7 +267,7 @@ flowchart TD
 |------|------|------|------|
 | 单元/集成测试 | ✅ 新增必加 | ✅ 相关端 | ❌ |
 | 设计文档 | ✅ 结构/接口/交互变更 | ❌ | ❌ |
-| 视觉方案 `design/05-视觉方案.md` | ✅ 涉界面必更新 | ✅ 涉界面 | ❌ |
+| 视觉方案 | — 本项目不涉界面，无此产物 | — | — |
 | 规划文档 `optimizations.md` | ✅ | ✅ | ❌ |
 | 版本记录 `changelog.md` | ✅ | ✅ | 时间线一行 |
 | 用户帮助 `/help` | ✅ 用户可见必更新 | ✅ 可见交互 | ❌ |
@@ -284,6 +293,34 @@ flowchart TD
 10. **一个任务一个会话，边界到了就换**：**换了任务就新开会话**（别在旧会话里接着聊新需求——旧历史对新任务全是噪声，还要为它付全部 token）。同任务做到一半但上下文吃紧，先压缩并**点名保留什么**（当前版本号、改到哪个文件、还没验证的假设），而不是让它自动压缩。四个天然的换会话时机：**G1/G3/G5/G7 每道人门禁通过之后**、**S6.5 提交推送完成之后**、**S9 归档之后**、**S10 复盘之后**。完整理由与判断顺序见 skill 的 `references/agent-rules.md` §九。
 
 > **为什么门禁之后要换**：门禁是等人决策，人的思考时间几乎必然超过提示缓存的 5 分钟默认存活期。缓存一冷，续用旧会话等于把几万 token 的旧历史重新按 1.25× 写一遍；而新开会话只需带 `AGENTS.md` + `context.md`（约 3k token）重建，**边界处换会话稳定更便宜**。这也是 `context.md` 必须写成"现在是什么样"的原因——它就是会话之间的交接单。
+
+---
+
+## 六、阶段技能注册表（Skill Registry）
+
+> 本节是**项目内唯一真源**：到某个阶段该调用哪个 skill、以什么模式调用、怎么安装，全在这一张表。`AGENTS.md` 与 `docs/README.md` 只放指针，不复制表格。方法论归各 skill 自己的 `SKILL.md`，本节只做路由。
+
+| 阶段 / 触发 | Skill | 做什么 | 模式 | 若未发现：安装 / 注册方式 |
+|-------------|-------|--------|------|--------------------------|
+| S3 技术设计，G3 设计门前 | `code-review` | 方案审查清单与留痕 | `suggest` | 从芸编仓库根执行 `./scripts/install.sh code-review --host <宿主>` |
+| S5 计划：出现并行任务 / 多会话 | `parallel-work` | 一任务一分支一 worktree、台账与交接 | `auto` | `./scripts/install.sh parallel-work --project <本项目路径> --host agents` |
+| S5 计划：定义或变更分支拓扑 / 多环境提升线路 | `env-promotion` | 开发→测试→预发→生产的分支提升线路、每条边的准入、hotfix 回灌 | `suggest` | `./scripts/install.sh env-promotion --project <本项目路径> --host agents` |
+| S6.5 提交发版 | `release-ops` | 远端占号、幂等 tag、补推分支、回滚决策 | `auto` | `./scripts/install.sh release-ops --host <宿主>` |
+| S7 测试验收 / PR 审查 | `code-review` | A/B/C 分级审查、四层触角、审查留痕 | `auto` | 同上 |
+| S10-R 周期审查 | `eng-doc-system`（本 skill） | 跨版本审查判据与台账 | `auto` | 已随本文档体系加载，无需另装 |
+
+**模式定义**：
+
+- `auto`：宿主可用列表里有该 skill 时，到阶段即调用；**没有就自动降级为 `suggest`，绝不假装执行**。
+- `suggest`：只给调用理由与安装命令，等人确认；不自动安装、不自动改宿主目录。
+- `manual`：仅当用户点名时使用。
+
+**两条硬边界**：
+
+1. `auto` 不等于跳过门禁。`release-ops` 的人工确认话术（如 `确认部署 prod vX.Y.Z`）仍必须由人给出。
+2. "发现"看宿主列出的可用 skill 元数据（`name` + `description`），不是看目录里有没有文件。新装通常要新开会话才被识别。
+
+> 安装命令里的 `<宿主>` 取 `workbuddy` / `claude` / `codex` / `cursor` / `gemini` / `copilot` / `windsurf` / `trae` / `agents`；用 `./scripts/install.sh --list-hosts` 查落点。安装会写用户级或项目级目录，属**需人确认的动作**，agent 只给命令不代跑。
 
 ---
 

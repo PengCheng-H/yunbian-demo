@@ -1,10 +1,10 @@
 {
   "skill": "eng-doc-system",
   "project": "芸编示例项目",
-  "version": "1.12.0",
+  "version": "1.14.1",
   "mode": "full",
-  "ui": true,
-  "generated_at": "2026-12-06T03:04:13Z",
+  "ui": false,
+  "generated_at": "2026-12-07T13:55:00Z",
   "history": [
     {
       "version": "1.12.0",
@@ -14,6 +14,33 @@
       "created": 69,
       "kept": 0,
       "note": "首次生成"
+    },
+    {
+      "version": "1.14.1",
+      "mode": "full",
+      "ui": true,
+      "generated_at": "2026-12-07T06:02:51Z",
+      "created": 0,
+      "kept": 69,
+      "note": "增量补齐（未覆盖已存在文件）"
+    },
+    {
+      "version": "1.14.1",
+      "mode": "full",
+      "ui": true,
+      "generated_at": "2026-12-07T13:55:00Z",
+      "created": 0,
+      "kept": 70,
+      "note": "手工升级：demo 内容已按真实项目填写，重跑生成器保留既有内容并补脚本执行位；台账版本手工同步（生成器不自动改已有台账）"
+    },
+    {
+      "version": "1.14.1",
+      "mode": "full",
+      "ui": false,
+      "generated_at": "2026-12-07T06:16:16Z",
+      "created": 0,
+      "kept": 55,
+      "note": "增量补齐（未覆盖已存在文件）"
     }
   ]
 }

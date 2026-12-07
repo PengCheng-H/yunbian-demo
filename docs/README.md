@@ -1,5 +1,7 @@
 # 芸编示例项目 文档中心
 
+> **非界面项目**（`--ui no`）：本体系未生成 `design/05-视觉方案.md` 与 `assets/` 视觉资源目录，文中相关条目已改写为不涉界的表述。若后续增加界面（Web / 小程序 / 原生 App），用 `--ui yes` 重跑即可补齐。
+
 本目录存放 `芸编示例项目` 的全部工程文档。文档与代码同仓、同 PR、同 tag；Markdown 是唯一真源，站点与知识库是生成物。
 
 ## ⭐ AI 助手必读
@@ -30,13 +32,13 @@
 | S0 备忘录 | `note.md` |
 | S1 澄清立项 | `context.md`、`blockers.md` |
 | S2 PRD | `prd/` |
-| S3 设计 | `design/`、`assets/`（设计稿与参考图、`architecture/adr/`） |
+| S3 设计 | `design/`、`architecture/adr/` |
 | S4 测试设计 | `testing/` |
 | S5 计划 | `versions/registry.md`（先占号）+ `versions/planned/` |
 | S6–S6.5 编码与提交 | 代码仓 + `AGENTS.md` + S6.5 commit/tag/push |
 | S7 测试验收 | `audit/` |
 | S8 部署 | `cicd/` + `DEPLOYMENT.md`（人工确认） |
-| S9 归档 | `versions/implemented/`、`changelog.md`、`help/`、`versions/assets/`（上线截图） |
+| S9 归档 | `versions/implemented/`、`changelog.md`、`help/` |
 | S10 回流复盘 | `blockers.md`、`AGENTS.md` 反例节、`audit/` |
 
 ## 文档导航
@@ -53,7 +55,6 @@
 | [help/](./help/) | 内嵌帮助手册源（用户怎么用） |
 | [docsite/](./docsite/) | 在线阅读站点配置（VitePress / MkDocs，站点只读本目录真源） |
 | [versions/](./versions/) | 版本中心（已实现/规划/归档） |
-| [assets/](./assets/) | 视觉与设计资源（设计稿 / 参考图 / UI Demo / 切图 / 图标 / 字体 / 样机） |
 | [adoption/00-接入盘点.md](./adoption/00-接入盘点.md) | 存量接入盘点（每个既有文档的去向都记在这里） |
 | [blockers.md](./blockers.md) | 人工阻塞事项唯一权威清单 |
 | [note.md](./note.md) | 未实现/待决/暂缓备忘录 |
